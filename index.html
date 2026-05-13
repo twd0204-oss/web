@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>時光硯影｜新北市國小敘事誌</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #0a0a0a;
+            --accent-gold: #c5a059;
+            --text-light: #e0e0e0;
+            --frame-white: #ffffff;
+            --letterbox-height: 40px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-light);
+            font-family: 'Noto Sans TC', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.8;
+        }
+
+        /* 電影寬螢幕黑邊 (Letterbox) */
+        body::before, body::after {
+            content: "";
+            position: fixed;
+            left: 0;
+            width: 100%;
+            height: var(--letterbox-height);
+            background: #000;
+            z-index: 999;
+        }
+        body::before { top: 0; }
+        body::after { bottom: 0; }
+
+        /* 雜訊噪點覆蓋 (Film Grain) */
+        .film-grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://upload.wikimedia.org/wikipedia/commons/7/76/1k_Grain.png');
+            opacity: 0.04;
+            pointer-events: none;
+            z-index: 1000;
+            animation: grain 0.5s steps(10) infinite;
+        }
+
+        @keyframes grain {
+            0%, 100% { transform: translate(0, 0); }
+            10% { transform: translate(-1%, -1%); }
+            30% { transform: translate(1%, 1%); }
+            50% { transform: translate(-0.5%, 0.5%); }
+            70% { transform: translate(0.5%, -0.5%); }
+            90% { transform: translate(-1%, 1%); }
+        }
+
+        /* 標題字體 */
+        h1, h2 {
+            font-family: 'Noto Serif TC', serif;
+            letter-spacing: 0.1em;
+        }
+
+        /* 第一幕：全幅首頁 */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 120%; /* 高度大於100%以利視差 */
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), 
+                        url('https://raw.githubusercontent.com/twd0204-oss/web/main/1563-DSC_2991.jpg') center/cover no-repeat;
+            z-index: -1;
+            will-change: transform;
+        }
+
+        .hero-content {
+            z-index: 1;
+            padding: 0 20px;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            margin-bottom: 20px;
+            color: var(--accent-gold);
+            text-shadow: 0 10px 30px rgba(0,0,0,0.8);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            letter-spacing: 0.5em;
+            text-transform: uppercase;
+            opacity: 0.8;
+        }
+
+        /* 敘事章節容器 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 100px 20px;
+        }
+
+        .chapter {
+            display: flex;
+            align-items: center;
+            margin-bottom: 200px;
+            gap: 60px;
+            min-height: 60vh;
+        }
+
+        .chapter:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+
+        /* 實體畫框樣式 */
+        .frame-wrapper {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            perspective: 1000px;
+        }
+
+        .polaroid {
+            background: var(--frame-white);
+            padding: 15px 15px 60px 15px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-width: 100%;
+        }
+
+        /* 旋轉交錯效果 */
+        .chapter:nth-child(odd) .polaroid { transform: rotate(-3deg); }
+        .chapter:nth-child(even) .polaroid { transform: rotate(3deg); }
+
+        .polaroid img {
+            width: 100%;
+            height: auto;
+            display: block;
+            filter: sepia(20%) contrast(1.1);
+        }
+
+        .text-content {
+            flex: 1;
+        }
+
+        .text-content h2 {
+            font-size: 2.2rem;
+            color: var(--accent-gold);
+            margin-bottom: 25px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .text-content h2::after {
+            content: "";
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 50px;
+            height: 2px;
+            background: var(--accent-gold);
+        }
+
+        .text-content p {
+            font-size: 1.1rem;
+            color: #bbb;
+            text-align: justify;
+        }
+
+        /* 滾動揭示動畫初始狀態 */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 頁尾 */
+        footer {
+            padding: 100px 0 60px;
+            text-align: center;
+            border-top: 1px solid rgba(197, 160, 89, 0.2);
+            margin-top: 100px;
+        }
+
+        footer p {
+            font-size: 0.9rem;
+            letter-spacing: 0.2em;
+            color: var(--accent-gold);
+        }
+
+        /* 響應式設計 */
+        @media (max-width: 768px) {
+            .chapter, .chapter:nth-child(even) {
+                flex-direction: column;
+                gap: 40px;
+                margin-bottom: 100px;
+            }
+
+            .polaroid {
+                transform: rotate(0) !important;
+            }
+
+            .text-content {
+                text-align: center;
+            }
+
+            .text-content h2::after {
+                left: 50%;
+                transform: translateX(-50%);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="film-grain"></div>
+
+    <header class="hero">
+        <div class="hero-bg" id="parallax-bg"></div>
+        <div class="hero-content">
+            <h1 class="reveal">新北學圃・時光深處</h1>
+            <p class="reveal" style="transition-delay: 0.3s;">Elementary Education in New Taipei City</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <section class="chapter">
+            <div class="frame-wrapper reveal">
+                <div class="polaroid">
+                    <img src="https://raw.githubusercontent.com/twd0204-oss/web/main/Cover_b.jpg" alt="教育初衷">
+                </div>
+            </div>
+            <div class="text-content reveal" style="transition-delay: 0.2s;">
+                <h2>晨曦中的紅磚牆</h2>
+                <p>記憶中的新北市國小，總是伴隨著清晨的微霧。那抹深紅色的磚牆不僅是校園的邊界，更是守護稚嫩夢想的堡壘。在這裡，課桌椅的摩擦聲是成長的序曲，老師的粉筆灰在陽光下跳動，譜寫著關於純真與啟蒙的詩篇。</p>
+            </div>
+        </section>
+
+        <section class="chapter">
+            <div class="frame-wrapper reveal">
+                <div class="polaroid">
+                    <img src="https://raw.githubusercontent.com/twd0204-oss/web/main/Cover_r.jpg" alt="熱血操場">
+                </div>
+            </div>
+            <div class="text-content reveal" style="transition-delay: 0.2s;">
+                <h2>操場上的奔跑歲月</h2>
+                <p>汗水滴落在紅土跑道上，瞬間化作對未來的憧憬。無論是蟬鳴嘶吼的盛夏，還是涼風習習的深秋，這片土地見證了無數次跌倒與起立。每一次接力棒的傳遞，都是信任的萌芽；每一聲終點的歡呼，都是勇氣的勳章。</p>
+            </div>
+        </section>
+
+        <section class="chapter">
+            <div class="frame-wrapper reveal">
+                <div class="polaroid">
+                    <img src="https://raw.githubusercontent.com/twd0204-oss/web/main/TN_%E5%85%AD%E5%B9%B4%E7%B4%9A12%E5%BC%B5.jpg" alt="六年級">
+                </div>
+            </div>
+            <div class="text-content reveal" style="transition-delay: 0.2s;">
+                <h2>畢業前夕的重量</h2>
+                <p>六年，兩千多個日夜的堆疊。當少年們穿上漸漸變小的制服，才發現成長是如此安靜而巨大。我們在紀念冊上簽下歪歪斜斜的名字，約定好要在未來的某個路口重逢。這不是終點，而是帶著母校的溫度，駛向更廣闊的海洋。</p>
+            </div>
+        </section>
+
+        <section class="chapter">
+            <div class="frame-wrapper reveal">
+                <div class="polaroid">
+                    <img src="https://raw.githubusercontent.com/twd0204-oss/web/main/TN_%E5%9B%9B%E5%B9%B4%E7%B4%9A11%E5%BC%B5.jpg" alt="四年級">
+                </div>
+            </div>
+            <div class="text-content reveal" style="transition-delay: 0.2s;">
+                <h2>那些微小的確幸</h2>
+                <p>中年級的時光，是一支握不住的蜻蜓，也是聯絡簿裡老師留下的讚美。我們學習閱讀世界的複雜，卻仍保有對一朵野花的好奇。新北市的每個角落，都藏著這樣一段溫暖的過程，讓知識不再是枯燥的符號，而是生活的養分。</p>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p>【 翊華程式設計 | 網頁與作品及製作 】</p>
+    </footer>
+
+    <script>
+        // --- 1. 視差滾動效果 (Parallax) ---
+        window.addEventListener('scroll', () => {
+            const parallax = document.getElementById('parallax-bg');
+            let offset = window.pageYOffset;
+            // 讓背景移動速度慢於捲動速度
+            parallax.style.transform = `translateY(${offset * 0.4}px)`;
+        });
+
+        // --- 2. 滾動揭示動畫 (Scroll Reveal) ---
+        const observerOptions = {
+            threshold: 0.15 // 元素出現 15% 時觸發
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    // 觸發後即停止觀察，優化效能
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        // 選取所有需要揭示效果的元素
+        document.querySelectorAll('.reveal').forEach(el => {
+            observer.observe(el);
+        });
+
+        // 針對圖片 Hover 的視差補償（小細節）
+        document.querySelectorAll('.polaroid').forEach(item => {
+            item.addEventListener('mousemove', (e) => {
+                let x = (e.offsetX - item.offsetWidth / 2) / 20;
+                let y = (e.offsetY - item.offsetHeight / 2) / 20;
+                item.style.transform = `rotateX(${-y}deg) rotateY(${x}deg) scale(1.02)`;
+            });
+            item.addEventListener('mouseleave', () => {
+                // 恢復原狀，但保留原本的微旋轉
+                const isEven = item.closest('.chapter').classList.contains('nth-child(even)');
+                item.style.transform = `rotateX(0) rotateY(0) scale(1)`;
+            });
+        });
+    </script>
+</body>
+</html>
